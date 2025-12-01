@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Donors Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Donors Management</h1>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary mb-3">Back to Dashboard</a>
+
+    <!-- Search and Filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-6">
+                    <label for="q" class="form-label">Search</label>
+                    <input type="text" class="form-control" id="q" name="q" value="{{ query }}" placeholder="Search by name, username, email">
+                </div>
+                <div class="col-md-4">
+                    <label for="blood_type" class="form-label">Blood Type</label>
+                    <select class="form-select" id="blood_type" name="blood_type">
+                        <option value="">All</option>
+                        {% for blood_type, label in blood_types %}
+                        <option value="{{ blood_type }}" {% if blood_type_filter == blood_type %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Blood Type</th>
+                            <th>Phone</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for donor in donors %}
+                        <tr>
+                            <td>{{ donor.username }}</td>
+                            <td>{{ donor.get_full_name }}</td>
+                            <td>{{ donor.email }}</td>
+                            <td>{{ donor.donor_profile.blood_type }}</td>
+                            <td>{{ donor.donor_profile.phone }}</td>
+                            <td>
+                                <a href="{% url 'admin_donor_edit' donor.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center">No donors found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

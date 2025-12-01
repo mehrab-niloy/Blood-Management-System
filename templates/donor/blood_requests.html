@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}My Blood Requests{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>My Blood Requests</h1>
+                <a href="{% url 'donor_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+            </div>
+
+            {% if requests %}
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Request Date</th>
+                                    <th>Blood Bank</th>
+                                    <th>Blood Type</th>
+                                    <th>Quantity</th>
+                                    <th>Urgency</th>
+                                    <th>Status</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for request in requests %}
+                                <tr>
+                                    <td>{{ request.request_date|date:"M d, Y H:i" }}</td>
+                                    <td>{{ request.blood_bank.name }}</td>
+                                    <td>{{ request.blood_type }}</td>
+                                    <td>{{ request.quantity_ml }} ml</td>
+                                    <td>
+                                        <span class="badge bg-{% if request.urgency == 'high' %}danger{% elif request.urgency == 'medium' %}warning{% else %}info{% endif %}">
+                                            {{ request.urgency|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if request.status == 'approved' %}success{% elif request.status == 'fulfilled' %}primary{% elif request.status == 'pending' %}warning{% else %}danger{% endif %}">
+                                            {{ request.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>{{ request.notes|truncatechars:50|default:"-" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="text-muted">No blood requests found.</h5>
+                    <p>You haven't made any blood requests yet.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

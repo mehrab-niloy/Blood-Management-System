@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Blood Requests Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Blood Requests Management</h1>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary mb-3">Back to Dashboard</a>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Requester</th>
+                            <th>Blood Bank</th>
+                            <th>Blood Type</th>
+                            <th>Quantity (ml)</th>
+                            <th>Urgency</th>
+                            <th>Status</th>
+                            <th>Request Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for request in requests %}
+                        <tr>
+                            <td>{{ request.requester.get_full_name }}</td>
+                            <td>{{ request.blood_bank.name }}</td>
+                            <td>{{ request.blood_type }}</td>
+                            <td>{{ request.quantity_ml }}</td>
+                            <td>
+                                <span class="badge bg-{% if request.urgency == 'high' %}danger{% elif request.urgency == 'medium' %}warning{% else %}success{% endif %}">{{ request.urgency }}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-{% if request.status == 'approved' %}success{% elif request.status == 'rejected' %}danger{% else %}warning{% endif %}">{{ request.status }}</span>
+                            </td>
+                            <td>{{ request.request_date|date:"M d, Y H:i" }}</td>
+                            <td>
+                                {% if request.status == 'pending' %}
+                                <a href="{% url 'admin_blood_request_approve' request.pk %}" class="btn btn-sm btn-success">Approve</a>
+                                <a href="{% url 'admin_blood_request_reject' request.pk %}" class="btn btn-sm btn-danger">Reject</a>
+                                {% else %}
+                                <span class="text-muted">Processed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center">No blood requests found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

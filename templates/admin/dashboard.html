@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">Admin Dashboard</h1>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Admins</h5>
+                    <h2>{{ total_admins }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Donors</h5>
+                    <h2>{{ total_donors }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Blood Banks</h5>
+                    <h2>{{ total_blood_banks }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Donations</h5>
+                    <h2>{{ total_donations }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Requests</h5>
+                    <h2>{{ total_requests }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Approved Donations</h5>
+                    <h2>{{ approved_donations }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Approved Requests</h5>
+                    <h2>{{ approved_requests }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Recent Donations</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% for donation in recent_donations %}
+                        <div class="list-group-item">
+                            <strong>{{ donation.donor.get_full_name }}</strong> donated {{ donation.quantity_ml }}ml {{ donation.blood_type }}
+                            at {{ donation.blood_bank.name }} on {{ donation.donation_date|date:"M d, Y H:i" }}
+                            <span class="badge bg-{% if donation.status == 'approved' %}success{% elif donation.status == 'rejected' %}danger{% else %}warning{% endif %}">{{ donation.status }}</span>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">No recent donations.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Recent Blood Requests</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% for request in recent_requests %}
+                        <div class="list-group-item">
+                            <strong>{{ request.requester.get_full_name }}</strong> requested {{ request.quantity_ml }}ml {{ request.blood_type }}
+                            at {{ request.blood_bank.name }} on {{ request.request_date|date:"M d, Y H:i" }}
+                            <span class="badge bg-{% if request.status == 'approved' %}success{% elif request.status == 'rejected' %}danger{% else %}warning{% endif %}">{{ request.status }}</span>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">No recent requests.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Management Sections</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <a href="{% url 'admin_blood_bank_list' %}" class="btn btn-primary btn-block">Blood Banks</a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'admin_donor_list' %}" class="btn btn-success btn-block">Donors</a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'admin_blood_request_list' %}" class="btn btn-warning btn-block">Blood Requests</a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'admin_donation_list' %}" class="btn btn-info btn-block">Donations</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

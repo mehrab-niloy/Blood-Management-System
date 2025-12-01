@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Blood Banks Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Blood Banks Management</h1>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary mb-3">Back to Dashboard</a>
+    <a href="{% url 'admin_blood_bank_add' %}" class="btn btn-primary mb-3">Add New Blood Bank</a>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Location</th>
+                            <th>Capacity</th>
+                            <th>Current Stock</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for blood_bank in blood_banks %}
+                        <tr>
+                            <td>{{ blood_bank.name }}</td>
+                            <td>{{ blood_bank.location }}</td>
+                            <td>{{ blood_bank.capacity }}</td>
+                            <td>
+                                {% for blood_type, quantity in blood_bank.current_stock.items %}
+                                    {{ blood_type }}: {{ quantity }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            </td>
+                            <td>
+                                <a href="{% url 'admin_blood_bank_edit' blood_bank.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                                <a href="{% url 'admin_blood_bank_delete' blood_bank.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center">No blood banks found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

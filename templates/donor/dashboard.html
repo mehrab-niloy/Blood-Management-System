@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}Donor Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">Donor Dashboard</h1>
+        </div>
+    </div>
+
+    <!-- Profile Info -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Profile Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Name:</strong> {{ user.get_full_name }}</p>
+                    <p><strong>Email:</strong> {{ user.email }}</p>
+                    <p><strong>Blood Type:</strong> {{ profile.blood_type }}</p>
+                    <p><strong>Phone:</strong> {{ profile.phone }}</p>
+                    <p><strong>Address:</strong> {{ profile.address }}</p>
+                    <a href="{% url 'donor_profile_update' %}" class="btn btn-primary">Update Profile</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Available Blood Groups -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Available Blood Stock</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for blood_type, quantity in blood_stock.items %}
+                        <div class="col-6 col-md-3 mb-2">
+                            <div class="text-center">
+                                <strong>{{ blood_type }}</strong><br>
+                                {{ quantity }} ml
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Donations -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Recent Donations</h5>
+                    <a href="{% url 'donor_donation_history' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_donations %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Blood Bank</th>
+                                    <th>Blood Type</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for donation in recent_donations %}
+                                <tr>
+                                    <td>{{ donation.donation_date|date:"M d, Y" }}</td>
+                                    <td>{{ donation.blood_bank.name }}</td>
+                                    <td>{{ donation.blood_type }}</td>
+                                    <td>{{ donation.quantity_ml }} ml</td>
+                                    <td>
+                                        <span class="badge bg-{% if donation.status == 'approved' %}success{% elif donation.status == 'pending' %}warning{% else %}danger{% endif %}">
+                                            {{ donation.status|title }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No donations yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Requests -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Pending Requests</h5>
+                    <a href="{% url 'donor_blood_requests' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if pending_requests %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Blood Bank</th>
+                                    <th>Blood Type</th>
+                                    <th>Quantity</th>
+                                    <th>Urgency</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for request in pending_requests %}
+                                <tr>
+                                    <td>{{ request.request_date|date:"M d, Y" }}</td>
+                                    <td>{{ request.blood_bank.name }}</td>
+                                    <td>{{ request.blood_type }}</td>
+                                    <td>{{ request.quantity_ml }} ml</td>
+                                    <td>
+                                        <span class="badge bg-{% if request.urgency == 'high' %}danger{% elif request.urgency == 'medium' %}warning{% else %}info{% endif %}">
+                                            {{ request.urgency|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-warning">{{ request.status|title }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No pending requests.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'donor_make_donation_request' %}" class="btn btn-success btn-lg w-100">
+                                <i class="fas fa-plus"></i> Make Donation
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'donor_donation_history' %}" class="btn btn-info btn-lg w-100">
+                                <i class="fas fa-history"></i> Donation History
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'donor_blood_requests' %}" class="btn btn-warning btn-lg w-100">
+                                <i class="fas fa-list"></i> My Requests
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'donor_profile_update' %}" class="btn btn-secondary btn-lg w-100">
+                                <i class="fas fa-user-edit"></i> Update Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
